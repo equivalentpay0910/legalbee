@@ -3,14 +3,17 @@ LegalBee - rules step (Asthra)
 
 1. match(topic): takes a topic and returns its law IDs from rules/topic_map.yaml.
 2. run_questionnaire(answers): takes the user's answers to rules/questionnaire.yaml
-   and returns the topic, the law IDs, any notes, and an out-of-scope message if needed.
+   and returns the area, topic, law IDs, notes, and an out-of-scope message if needed.
+   The first answer, "area", picks housing (tenant), work (employment) or F-1 (immigration).
 No AI here: the same answers always give the same laws.
 
     from rules.match import match, run_questionnaire
     match("deposit")  # ["CIV-1950.5"]
-    run_questionnaire({"location": "san_jose", "housing": "renting",
+    run_questionnaire({"area": "tenant", "location": "san_jose", "housing": "renting",
                        "time_lived": "over_12_months", "issue": "deposit"})
-    # {"topic": "deposit", "law_ids": ["CIV-1950.5"], "notes": [], "out_of_scope": None}
+    # {"area": "tenant", "topic": "deposit", "law_ids": ["CIV-1950.5"], "notes": [], "out_of_scope": None}
+    run_questionnaire({"area": "employment", "issue": "overtime"})
+    # {"area": "employment", "topic": "overtime", "law_ids": ["LAB-510"], ...}
 
 Try it in the terminal:  python3 rules/match.py
 """
@@ -48,45 +51,78 @@ def match(topic):
     return list(all_topics().get(key, []))
 
 
+def load_area_question():
+    """Return the first question, "Which area is your question about?"."""
+    return _load_yaml(QUESTIONNAIRE_FILE).get("area", {})
+
+
 def load_questionnaire(area="tenant"):
     """Return the list of questions for an area, for the website to show."""
-    return _load_yaml(QUESTIONNAIRE_FILE).get(area, [])
+    return _load_yaml(QUESTIONNAIRE_FILE).get(area, {}).get("questions", [])
 
 
-def run_questionnaire(answers, area="tenant"):
+def run_questionnaire(answers, area=None):
     """
-    answers: {question id: chosen value}, e.g. {"issue": "deposit"}
-    Returns {"topic", "law_ids", "notes", "out_of_scope"}.
+    answers: {question id: chosen value}, e.g. {"area": "employment", "issue": "overtime"}
+    area: optional; if left out, it comes from answers["area"] (default "tenant").
+    Returns {"area", "topic", "law_ids", "notes", "out_of_scope"}.
     out_of_scope is None, or the message to show instead of an answer.
     """
     data = _load_yaml(QUESTIONNAIRE_FILE)
-    result = {"topic": None, "law_ids": [], "notes": [], "out_of_scope": None}
+    messages = data.get("out_of_scope", {})
+    result = {"area": None, "topic": None, "law_ids": [], "notes": [], "out_of_scope": None}
 
-    for question in data.get(area, []):
+    # Step 1: which area?
+    if area is None:
+        chosen = answers.get("area", "tenant")
+        choice = next((c for c in data["area"]["choices"] if c["value"] == chosen), None)
+        if choice is None:
+            result["out_of_scope"] = messages["other_area"]
+            return result
+        if "out_of_scope" in choice:
+            result["out_of_scope"] = messages[choice["out_of_scope"]]
+            return result
+        area = choice["area"]
+    result["area"] = area
+    section = data.get(area, {})
+
+    # Step 2: that area's questions
+    for question in section.get("questions", []):
         chosen = answers.get(question["id"])
         choice = next((c for c in question["choices"] if c["value"] == chosen), None)
         if choice is None:
             continue
         if "out_of_scope" in choice:
-            result["out_of_scope"] = data["out_of_scope"][choice["out_of_scope"]]
+            result["out_of_scope"] = messages[choice["out_of_scope"]]
             return result
         if "note" in choice:
             result["notes"].append(choice["note"])
         if "topic" in choice:
             result["topic"] = choice["topic"]
 
+    if section.get("always_note"):
+        result["notes"].append(section["always_note"])
     if result["topic"]:
         result["law_ids"] = match(result["topic"])
     return result
 
 
+def _ask(question):
+    print("\n" + question["question"])
+    for i, c in enumerate(question["choices"], 1):
+        print(f"  {i}. {c['label']}")
+    pick = int(input("Your choice: ")) - 1
+    return question["choices"][pick]
+
+
 if __name__ == "__main__":
     # Answer the questionnaire by typing a number for each question
-    answers = {}
-    for q in load_questionnaire():
-        print("\n" + q["question"])
-        for i, c in enumerate(q["choices"], 1):
-            print(f"  {i}. {c['label']}")
-        pick = int(input("Your choice: ")) - 1
-        answers[q["id"]] = q["choices"][pick]["value"]
+    first = _ask(load_area_question())
+    answers = {"area": first["value"]}
+    if "area" in first:
+        for q in load_questionnaire(first["area"]):
+            choice = _ask(q)
+            answers[q["id"]] = choice["value"]
+            if "out_of_scope" in choice:
+                break
     print("\nResult:", run_questionnaire(answers))
