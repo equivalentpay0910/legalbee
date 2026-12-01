@@ -109,7 +109,7 @@ When a law changes, update its text in `data/raw/`, set **Last verified** to tod
 
 ## Team
 
-Esha Hooda (project lead) · Khushi Chetty (F-1) · Asthra Meadipudi (rules and schema) · Shruthi Raghavan (frontend and housing) · Pavithra Dasu Muralidharan (work)
+Esha Hooda (project co-lead) · Khushi Chetty (project co-lead) · Asthra Meadipudi (rules and schema) · Shruthi Raghavan (frontend and housing) · Pavithra Dasu Muralidharan (work)
 
 
 ## Contributing
