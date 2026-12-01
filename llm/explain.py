@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPT_FILE = Path(__file__).resolve().parent / "prompts" / "system.md"
-MODEL = os.getenv("LEGALBEE_MODEL", "llama-3.3-70b-versatile")
+MODEL = os.getenv("LEGALBEE_MODEL", "openai/gpt-oss-120b")
 NOT_COVERED = "This isn't covered in our sources."
 DISCLAIMER = "LegalBee gives legal information, not legal advice."
 
@@ -78,7 +78,7 @@ def _call_groq(messages):
     from groq import Groq
     client = Groq(api_key=os.environ["GROQ_API_KEY"])
     resp = client.chat.completions.create(
-        model=MODEL, messages=messages, temperature=0.1, max_tokens=400
+        model=MODEL, messages=messages, temperature=0.1, max_tokens=1500
     )
     return resp.choices[0].message.content.strip()
 
