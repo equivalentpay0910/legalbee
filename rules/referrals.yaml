@@ -1,0 +1,32 @@
+# Next steps shown under every answer, by domain.
+# STARTER LIST (Esha). Shruthi / Pavithra / Khushi: check each link, add local
+# legal aid and any topic-specific contacts for your domain.
+
+tenant:
+  - name: California Courts Self-Help Guide (housing)
+    url: https://selfhelp.courts.ca.gov
+    when: Forms, eviction cases and small claims for deposits
+  - name: LawHelpCA
+    url: https://www.lawhelpca.org
+    when: Find free legal aid near you
+
+employment:
+  - name: California Labor Commissioner
+    url: https://dir.ca.gov/dlse/
+    when: Unpaid wages, breaks, retaliation; file a wage claim
+  - name: LawHelpCA
+    url: https://www.lawhelpca.org
+    when: Find free legal aid near you
+
+immigration:
+  - name: SJSU International Student and Scholar Services (ISSS)
+    url: https://www.sjsu.edu/isss/
+    when: Talk to your DSO before any change to work, enrollment or travel
+  - name: DOJ-accredited legal service providers
+    url: https://www.justice.gov/eoir/recognized-organizations-and-accredited-representatives-roster-state-and-city
+    when: Free or low-cost immigration legal help
+
+out_of_scope:
+  - name: LawHelpCA
+    url: https://www.lawhelpca.org
+    when: Find free legal aid for topics LegalBee doesn't cover

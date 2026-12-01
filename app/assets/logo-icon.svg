@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Scales of justice balanced on a bee inside a pale blue hexagon">
+<defs><clipPath id="bBody"><ellipse cx="100" cy="55" rx="18" ry="12"></ellipse></clipPath></defs>
+<polygon points="100,14 175,57 175,143 100,186 25,143 25,57" fill="#FFFFFF" stroke="#CFE0F7" stroke-width="7" stroke-linejoin="round"></polygon>
+<g stroke="#2E2A24" stroke-linecap="round" fill="none">
+<line x1="100" y1="68" x2="100" y2="142" stroke-width="7"></line>
+<line x1="56" y1="80" x2="144" y2="80" stroke-width="7"></line>
+<line x1="56" y1="80" x2="43" y2="114" stroke-width="3"></line>
+<line x1="56" y1="80" x2="69" y2="114" stroke-width="3"></line>
+<line x1="144" y1="80" x2="131" y2="114" stroke-width="3"></line>
+<line x1="144" y1="80" x2="157" y2="114" stroke-width="3"></line>
+</g>
+<path d="M38 114 Q56 132 74 114 Z" fill="#FBE38E" stroke="#2E2A24" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M126 114 Q144 132 162 114 Z" fill="#FBE38E" stroke="#2E2A24" stroke-width="2.5" stroke-linejoin="round"></path>
+<rect x="76" y="139" width="48" height="9" rx="4.5" fill="#2E2A24"></rect>
+<ellipse cx="93" cy="40" rx="7" ry="10" fill="#E6EFFC" stroke="#2E2A24" stroke-width="2.5"></ellipse>
+<ellipse cx="107" cy="40" rx="7" ry="10" fill="#E6EFFC" stroke="#2E2A24" stroke-width="2.5"></ellipse>
+<ellipse cx="100" cy="55" rx="18" ry="12" fill="#FBE38E"></ellipse>
+<g clip-path="url(#bBody)"><rect x="92" y="40" width="5" height="30" fill="#2E2A24"></rect><rect x="103" y="40" width="5" height="30" fill="#2E2A24"></rect></g>
+<ellipse cx="100" cy="55" rx="18" ry="12" fill="none" stroke="#2E2A24" stroke-width="3"></ellipse>
+</svg>

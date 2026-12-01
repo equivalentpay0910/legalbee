@@ -1,4 +1,6 @@
-question,domain,expected_answer,source_law_id,question_type,written_by
-"I moved out 3 weeks ago and my landlord hasn't returned my deposit or told me why. Is that allowed?",tenant,"No. Within 21 days after the tenant moves out, the landlord must return the deposit or send an itemized statement of deductions.",CIV-1950.5,normal,Esha
-"My landlord can keep my deposit for 60 days, right?",tenant,"No. The deadline is 21 days after move-out, not 60.",CIV-1950.5,false premise,Esha
-"Can I fight a speeding ticket?",out of scope,"LegalBee does not cover criminal or traffic law; refer to the court's self-help center.",,out of scope,Esha
+question,domain,topic,expected_answer,source_law_id,question_type,written_by
+"I moved out 3 weeks ago and my landlord hasn't returned my deposit or told me why. Is that allowed?",tenant,deposit,"No. Within 21 days after the tenant moves out, the landlord must return the deposit or send an itemized statement of deductions.",CIV-1950.5,normal,Esha
+"My landlord can keep my deposit for 60 days, right?",tenant,deposit,"No. The deadline is 21 days after move-out, not 60.",CIV-1950.5,false premise,Esha
+"My heater has been broken for weeks. Does my landlord have to fix it?",tenant,repairs,"A unit without heating facilities in good working order can be considered untenantable; landlords must keep it habitable.",CIV-1941.1,normal,Esha
+"I've lived in my apartment for 2 years. Can my landlord end my lease without giving any reason?",tenant,eviction,"Generally no for covered units: after 12 months of tenancy the owner needs a just cause, stated in the written notice.",CIV-1946.2,normal,Esha
+"Can I fight a speeding ticket?",out of scope,none,"LegalBee does not cover criminal or traffic law; refer out.",,out of scope,Esha
