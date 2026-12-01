@@ -7,6 +7,21 @@ tenant:
   eviction: [CIV-1946.2, CCP-1161]
   rent_increase: [CIV-1947.12]
 
-employment: {}   # Pavithra + Asthra fill in Week 3
+employment:   # from Pavithra's law list
+  minimum_wage: [LAB-1182.12]
+  overtime: [LAB-510]
+  meal_breaks: [LAB-512]
+  pay_stub: [LAB-226]
+  sick_leave: [LAB-246]
+  final_paycheck: [LAB-201, LAB-202, LAB-203]
+  unpaid_wages: [LAB-1194]
+  retaliation: [LAB-98.6]
 
-immigration: {}  # Khushi + Asthra fill in Week 3
+immigration:  # from Khushi's F-1 rules in the Sources tab
+  on_campus_work: [8CFR-214.2-f-9-i]
+  off_campus_work: [8CFR-214.2-f-9-ii]
+  cpt: [8CFR-214.2-f-10, 8CFR-214.2-f-10-i]
+  opt: [8CFR-214.2-f-10, 8CFR-214.2-f-10-ii-A, 8CFR-214.2-f-10-ii-B, 8CFR-214.2-f-10-ii-D]
+  stem_opt: [8CFR-214.2-f-10-ii-C]
+  opt_unemployment: [8CFR-214.2-f-10-ii-E]
+  travel: [8CFR-214.2-f-4]
