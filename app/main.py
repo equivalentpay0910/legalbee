@@ -9,8 +9,10 @@ Screen 2: the answer, the sources (law name linked to the official URL, last che
           next steps, and the disclaimer.
 """
 
+import base64
 import html
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import streamlit as st
@@ -26,7 +28,8 @@ from pipeline import answer, referrals_for  # noqa: E402
 from rules.match import load_area_question, load_questionnaire, run_questionnaire  # noqa: E402
 
 ASSETS = APP_DIR / "assets"
-DEFAULT_DISCLAIMER = "LegalBee gives legal information, not legal advice."
+FOOTER = ("LegalBee gives legal information, not legal advice. "
+          "Built by the SJSU Responsible Computing Club.")
 
 
 def _asset(name):
@@ -86,40 +89,13 @@ st.markdown(
         background-color: var(--butter-tint);
     }
 
-    .bee-header::after {
-        content: '⌬  ⌬  ⌬  ⌬';
-        position: absolute;
-        right: 1rem;
-        bottom: -0.4rem;
-        color: var(--butter);
-        font-size: 3rem;
-        letter-spacing: 0.35rem;
-        line-height: 1;
-        opacity: 0.28;
-        pointer-events: none;
-    }
-
-    .brand { position: relative; z-index: 1; display: flex; align-items: center; gap: 0.7rem; }
-
-    .brand-mark {
-        display: grid;
-        width: 2.6rem;
-        height: 2.6rem;
-        place-items: center;
-        border: 2px solid var(--charcoal);
-        border-radius: 0.7rem;
-        background: var(--butter);
-        color: var(--charcoal);
-        font-size: 1.25rem;
-    }
-
+    .brand { display: flex; align-items: center; }
+    .brand img { display: block; height: 2.75rem; width: auto; }
     .brand-name {
         margin: 0;
-        color: var(--charcoal);
         font-family: 'Cormorant Garamond', Georgia, serif;
         font-size: 2rem;
         font-weight: 600;
-        line-height: 0.9;
     }
 
     .tagline {
@@ -223,6 +199,13 @@ st.markdown(
 
     .stButton > button:hover, .stButton > button:focus { background: var(--charcoal); color: var(--butter); border-color: var(--charcoal); }
 
+    [role="radiogroup"] button[aria-checked="true"] {
+        border-color: var(--charcoal) !important;
+        background: var(--butter) !important;
+        color: var(--charcoal) !important;
+        font-weight: 600;
+    }
+
     .your-question {
         margin: 0 0 1.25rem;
         padding: 0.8rem 1rem;
@@ -242,15 +225,53 @@ st.markdown(
 
     .source-name, .referral-name { font-weight: 700; }
     .source-meta, .referral-when { margin-top: 0.3rem; color: var(--muted); font-size: 0.82rem; }
-    .source-card a, .referral-card a { color: var(--charcoal); font-weight: 700; text-decoration-thickness: 1px; }
+    .referral-card a { color: var(--charcoal); font-weight: 700; text-decoration-thickness: 1px; }
 
-    .disclaimer {
-        margin-top: 1.5rem;
+    .source-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.7rem; }
+    .source-card a.official-pill {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border: 1px solid var(--charcoal);
+        border-radius: 999px;
+        background: var(--white);
+        color: var(--charcoal);
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .source-card a.official-pill:hover { background: var(--butter); }
+    .source-date { color: var(--muted); font-size: 0.82rem; }
+
+    .st-key-answer_card {
+        padding: 1.25rem 1.35rem;
+        border: 1px solid var(--butter);
+        border-radius: 16px;
+        background: var(--butter-tint);
+    }
+    .answer-label {
+        display: inline-block;
+        margin: 0 0 0.25rem;
+        padding: 0.2rem 0.7rem;
+        border-radius: 999px;
+        background: var(--butter);
+        color: var(--charcoal);
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .referral-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0.75rem 0; }
+    .referral-grid .referral-card { margin: 0; }
+
+    .site-footer {
+        margin-top: 3rem;
         padding-top: 1rem;
         border-top: 1px solid var(--blue-border);
         color: var(--muted);
-        font-size: 0.82rem;
+        font-size: 0.8rem;
         line-height: 1.5;
+        text-align: center;
     }
 
     @media (max-width: 600px) {
@@ -258,6 +279,7 @@ st.markdown(
         .bee-header { align-items: flex-start; flex-direction: column; gap: 0.7rem; }
         .tagline { text-align: left; }
         .step-line { width: 1.1rem; }
+        .referral-grid { grid-template-columns: 1fr; }
     }
     </style>
     """,
@@ -270,20 +292,35 @@ st.markdown(
 def header():
     logo = _asset("logo-horizontal.png")
     if logo:
-        try:
-            st.logo(str(logo))
-        except AttributeError:  # older Streamlit without st.logo
-            pass
+        data = base64.b64encode(logo.read_bytes()).decode()
+        brand = f'<img src="data:image/png;base64,{data}" alt="LegalBee">'
+    else:
+        brand = '<p class="brand-name">LegalBee</p>'
     st.markdown(
-        """
+        f"""
         <header class="bee-header">
-            <div class="brand"><div class="brand-mark" aria-hidden="true">✦</div><p class="brand-name">LegalBee</p></div>
+            <div class="brand">{brand}</div>
             <p class="tagline">Legal information you can check</p>
         </header>
         <p class="notice">Legal information, not legal advice.</p>
         """,
         unsafe_allow_html=True,
     )
+
+
+def footer():
+    st.markdown(f'<footer class="site-footer">{html.escape(FOOTER)}</footer>', unsafe_allow_html=True)
+
+
+def nice_date(value):
+    """'2026-11-03' -> 'Nov 3, 2026'. Anything we can't read is shown as it is."""
+    if not value:
+        return "date not available"
+    try:
+        d = datetime.strptime(str(value)[:10], "%Y-%m-%d")
+    except ValueError:
+        return str(value)
+    return f"{d:%b} {d.day}, {d.year}"
 
 
 def steps(active):
@@ -297,16 +334,17 @@ def steps(active):
 
 
 def referral_cards(referrals):
+    cards = []
     for ref in referrals:
         name = html.escape(ref.get("name", "Helpful resource"))
         url = html.escape(ref.get("url", "#"), quote=True)
         when = ref.get("when", "")
         when_html = f"<div class='referral-when'>{html.escape(when)}</div>" if when else ""
-        st.markdown(
+        cards.append(
             f'<div class="referral-card"><div class="referral-name">'
-            f'<a href="{url}" target="_blank">{name} ↗</a></div>{when_html}</div>',
-            unsafe_allow_html=True,
+            f'<a href="{url}" target="_blank">{name} ↗</a></div>{when_html}</div>'
         )
+    st.markdown(f'<div class="referral-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
 
 
 def start_over():
@@ -319,7 +357,7 @@ def start_over():
 def questionnaire_screen():
     st.markdown(
         '<div class="intro"><p class="eyebrow">A clearer starting point</p>'
-        "<h1>Understand your options.</h1>"
+        "<h1>What's going on?</h1>"
         "<p>Answer a few quick questions and tell us what is happening. LegalBee finds "
         "plain-English information and the official California sources to check next.</p></div>",
         unsafe_allow_html=True,
@@ -330,12 +368,13 @@ def questionnaire_screen():
     area_choices = area_q["choices"]
 
     with st.container(border=True):
-        area_choice = st.selectbox(
-            area_q["question"], area_choices, index=None,
-            format_func=lambda c: c["label"], placeholder="Choose one", key="q_area",
+        area_index = st.pills(
+            area_q["question"], range(len(area_choices)),
+            format_func=lambda i: area_choices[i]["label"], key="q_area",
         )
-        if area_choice is None:
+        if area_index is None:
             return
+        area_choice = area_choices[area_index]
 
         answers = {"area": area_choice["value"]}
 
@@ -366,7 +405,7 @@ def questionnaire_screen():
             placeholder="Share the key facts and dates, and what you are trying to understand.",
             key="q_text",
         )
-        submitted = st.button("Get plain-English information", type="primary")
+        submitted = st.button("Get answer", type="primary")
 
     if not submitted:
         return
@@ -397,9 +436,8 @@ def answer_screen():
         unsafe_allow_html=True,
     )
 
-    with st.container(border=True):
-        st.markdown('<p class="eyebrow">Your starting point</p>', unsafe_allow_html=True)
-        st.markdown("## In plain English")
+    with st.container(key="answer_card"):
+        st.markdown('<span class="answer-label">Answer</span>', unsafe_allow_html=True)
         # The AI's answer is Markdown, so render it as Markdown (not inside raw HTML)
         st.markdown(result.get("answer") or "No answer was returned.")
         if result.get("mode") == "dry_run":
@@ -417,12 +455,13 @@ def answer_screen():
             url = html.escape(src.get("url", "#"), quote=True)
             subs = src.get("subsections") or []
             subs_text = f" · subsections {html.escape(', '.join(f'({s})' for s in subs))}" if subs else ""
-            checked = html.escape(str(src.get("last_verified") or "date not available"))
+            checked = html.escape(nice_date(src.get("last_verified")))
             st.markdown(
-                f'<div class="source-card"><div class="source-name">'
-                f'<a href="{url}" target="_blank">{name} ↗</a></div>'
+                f'<div class="source-card"><div class="source-name">{name}</div>'
                 f'<div class="source-meta">{citation}{subs_text}</div>'
-                f'<div class="source-meta">Last checked: {checked}</div></div>',
+                f'<div class="source-links">'
+                f'<a class="official-pill" href="{url}" target="_blank">Official text ↗</a>'
+                f'<span class="source-date">Last checked {checked}</span></div></div>',
                 unsafe_allow_html=True,
             )
     else:
@@ -434,9 +473,6 @@ def answer_screen():
         referral_cards(referrals)
     else:
         st.caption("Review the sources above and consider contacting your campus or local support office.")
-
-    disclaimer = html.escape(result.get("disclaimer") or DEFAULT_DISCLAIMER)
-    st.markdown(f'<div class="disclaimer">{disclaimer}</div>', unsafe_allow_html=True)
 
     st.write("")
     if st.button("Ask another question"):
@@ -451,3 +487,4 @@ if "result" in st.session_state:
     answer_screen()
 else:
     questionnaire_screen()
+footer()
