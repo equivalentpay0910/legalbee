@@ -4,7 +4,7 @@
 
 Built by the SJSU Responsible Computing Club, Fall 2026.
 
-**Try it:** [[live app link](LIVE_LINK_HERE] https://legalbee.streamlit.app/)
+**Try it:** LIVE_LINK_HERE: https://legalbee.streamlit.app/
 
 > LegalBee gives legal information, not legal advice. Every answer links to the official law so you can check it yourself.
 
