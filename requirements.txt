@@ -1,5 +1,4 @@
 groq
-sentence-transformers
 rank_bm25
 pyyaml
 requests
