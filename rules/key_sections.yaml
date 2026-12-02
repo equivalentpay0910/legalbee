@@ -1,0 +1,10 @@
+# Key sections (rules step): for some topics, one subsection holds the core rule.
+# These chunks are always given to the AI for that topic, in addition to what search finds,
+# because keyword search can miss them when the question uses different words
+# (e.g. "raise my rent" vs. the law's "increase the gross rental rate").
+# Format: topic: [chunk_id, ...]   (chunk IDs from data/chunks.json)
+
+deposit: [CIV-1950.5-h]
+repairs: [CIV-1941.1-a]
+eviction: [CIV-1946.2-a]
+rent_increase: [CIV-1947.12-a]

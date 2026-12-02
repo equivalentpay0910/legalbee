@@ -31,7 +31,11 @@ MODEL = os.getenv("LEGALBEE_MODEL", "openai/gpt-oss-120b")
 NOT_COVERED = "This isn't covered in our sources."
 DISCLAIMER = "LegalBee gives legal information, not legal advice."
 
-CITATION = re.compile(r"\[([A-Z0-9][A-Za-z0-9.\-]*)\]")
+BRACKETS = re.compile(r"\[([^\]]+)\]")
+CHUNK_ID = re.compile(r"[0-9]*[A-Z]{2,}[A-Z0-9]*-[0-9][A-Za-z0-9.\-]*")
+# Odd characters some models put in citations, e.g. 【CIV-1950.5-h】 or a zero-width space
+_ODD_CHARS = {"\u3010": "[", "\u3011": "]", "\u200b": "", "\u200c": "", "\u200d": "", "\ufeff": "",
+              "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-"}
 ADVICE_PHRASES = ["you should", "i recommend", "i advise", "i suggest"]
 
 
@@ -57,10 +61,25 @@ def build_messages(question, chunks):
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
+def normalize(text):
+    """Turn look-alike brackets/hyphens into plain ones so citations display and check correctly."""
+    for odd, plain in _ODD_CHARS.items():
+        text = text.replace(odd, plain)
+    return text
+
+
+def find_citations(answer):
+    """Chunk IDs cited in [brackets], including [CIV-1950.5-h (2)] and [A; B]."""
+    ids = []
+    for inside in BRACKETS.findall(normalize(answer)):
+        ids += [m.rstrip(".-") for m in CHUNK_ID.findall(inside)]
+    return list(dict.fromkeys(ids))
+
+
 def check_answer(answer, chunks):
     """Guardrail checks on the model's answer."""
     allowed = {c["chunk_id"] for c in chunks}
-    cited = list(dict.fromkeys(CITATION.findall(answer)))
+    cited = find_citations(answer)
     ungrounded = [cid for cid in cited if cid not in allowed]
     lowered = answer.lower()
     advice = [p for p in ADVICE_PHRASES if p in lowered]
@@ -80,7 +99,7 @@ def _call_groq(messages):
     resp = client.chat.completions.create(
         model=MODEL, messages=messages, temperature=0.1, max_tokens=1500
     )
-    return resp.choices[0].message.content.strip()
+    return normalize(resp.choices[0].message.content.strip())
 
 
 def _dry_run_answer(chunks):

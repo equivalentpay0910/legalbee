@@ -23,11 +23,12 @@ from pathlib import Path
 import yaml
 
 from llm.explain import DISCLAIMER, NOT_COVERED, explain
-from retrieval.search import search
+from retrieval.search import load_chunks, search
 from rules.match import load_topic_map, match
 
 ROOT = Path(__file__).resolve().parent
 REFERRALS_FILE = ROOT / "rules" / "referrals.yaml"
+KEY_SECTIONS_FILE = ROOT / "rules" / "key_sections.yaml"
 IMMIGRATION_NOTE = ("Immigration rules are high-stakes and change often. "
                     "Check with SJSU ISSS or an accredited representative before acting.")
 
@@ -47,6 +48,27 @@ def referrals_for(domain):
     return data.get(domain) or data.get("out_of_scope") or []
 
 
+def key_sections(topic):
+    """Chunk IDs that are always included for this topic (rules/key_sections.yaml)."""
+    if not KEY_SECTIONS_FILE.exists():
+        return []
+    data = yaml.safe_load(KEY_SECTIONS_FILE.read_text(encoding="utf-8")) or {}
+    return list(data.get(topic.strip().lower().replace(" ", "_").replace("-", "_")) or [])
+
+
+def retrieve(question, topic, top_k=4):
+    """Rules pick the laws, then search ranks chunks inside them; key sections always go first."""
+    domain = domain_of(topic)
+    law_ids = match(topic) if domain != "out_of_scope" else []
+    if not law_ids:
+        return domain, law_ids, []
+    found = search(question, law_ids, top_k=top_k)
+    by_id = {c["chunk_id"]: c for c in load_chunks()}
+    pinned = [by_id[cid] for cid in key_sections(topic) if cid in by_id and by_id[cid]["law_id"] in law_ids]
+    pinned_ids = {c["chunk_id"] for c in pinned}
+    return domain, law_ids, pinned + [c for c in found if c["chunk_id"] not in pinned_ids]
+
+
 def _sources(chunks, cited):
     by_law = {}
     for c in chunks:
@@ -62,9 +84,7 @@ def _sources(chunks, cited):
 
 
 def answer(question, topic, top_k=4):
-    domain = domain_of(topic)
-    law_ids = match(topic) if domain != "out_of_scope" else []
-    chunks = search(question, law_ids, top_k=top_k) if law_ids else []
+    domain, law_ids, chunks = retrieve(question, topic, top_k=top_k)
     result = explain(question, chunks)
 
     text = result["answer"]

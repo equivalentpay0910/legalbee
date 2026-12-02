@@ -33,9 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from llm.explain import check_answer  # noqa: E402
-from pipeline import answer, domain_of  # noqa: E402
-from retrieval.search import search  # noqa: E402
-from rules.match import match  # noqa: E402
+from pipeline import answer, retrieve  # noqa: E402
 
 QUESTIONS = ROOT / "eval" / "questions.csv"
 RESULTS = ROOT / "eval" / "results.csv"
@@ -50,8 +48,7 @@ def run_one(row, use_llm):
         r = answer(q, topic or "none")
         law_ids, retrieved, text, checks = r["law_ids"], r["retrieved"], r["answer"], r["checks"]
     else:
-        law_ids = match(topic) if topic and domain_of(topic) != "out_of_scope" else []
-        chunks = search(q, law_ids) if law_ids else []
+        _, law_ids, chunks = retrieve(q, topic or "none")
         retrieved, text = [c["chunk_id"] for c in chunks], ""
         checks = check_answer("", chunks)
 
