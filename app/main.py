@@ -4,9 +4,8 @@ LegalBee website (Shruthi)
 Run from the top of the repo:
     streamlit run app/main.py
 
-Screen 1: the questionnaire (from rules/questionnaire.yaml) + "describe your situation".
-Screen 2: the answer, the sources (law name linked to the official URL, last checked),
-          next steps, and the disclaimer.
+Left:  the questionnaire (from rules/questionnaire.yaml) + "describe your situation".
+Right: the answer, the sources (linked to the official law, last checked) and next steps.
 """
 
 import base64
@@ -40,7 +39,7 @@ def _asset(name):
 st.set_page_config(
     page_title="LegalBee | Legal information you can check",
     page_icon=str(_asset("favicon.png") or "🐝"),
-    layout="centered",
+    layout="wide",
     initial_sidebar_state="collapsed",
 )
 
@@ -68,25 +67,23 @@ st.markdown(
     .stApp { background: var(--white); }
 
     .block-container {
-        max-width: 900px;
-        padding: 2.25rem 1.25rem 4rem;
+        max-width: 1200px !important;
+        padding: 4.5rem 1.25rem 4rem;
     }
 
     [data-testid="stHeader"] { background: var(--white); }
     [data-testid="stToolbar"] { right: 1rem; }
 
     .bee-header {
-        position: relative;
-        overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 1.5rem;
-        padding: 1.1rem 1.25rem;
-        margin-bottom: 1.2rem;
-        border: 1px solid var(--blue-border);
-        border-radius: 16px;
-        background-color: var(--butter-tint);
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--blue);
+        /* stretches the line under the header to the full width of the page */
+        border-image: linear-gradient(var(--blue), var(--blue)) 0 0 1 / 0 0 1px / 0 100vmax 0;
+        background: var(--white);
     }
 
     .brand { display: flex; align-items: center; }
@@ -107,22 +104,15 @@ st.markdown(
         text-align: right;
     }
 
+    /* the shadow stretches the butter strip to the full width of the page */
     .notice {
         margin: 0 0 2rem;
-        padding: 0.65rem 0.9rem;
-        border-left: 3px solid var(--butter);
-        background: var(--white);
+        padding: 0.65rem 0;
+        background: var(--butter-tint);
+        box-shadow: 0 0 0 100vmax var(--butter-tint);
+        clip-path: inset(0 -100vmax);
         color: var(--muted);
         font-size: 0.82rem;
-    }
-
-    .eyebrow {
-        margin: 0 0 0.45rem;
-        color: var(--muted);
-        font-size: 0.76rem;
-        font-weight: 700;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
     }
 
     h1, h2, h3 {
@@ -132,39 +122,29 @@ st.markdown(
         letter-spacing: -0.02em;
     }
 
-    h1 { font-size: clamp(2.3rem, 7vw, 4rem) !important; line-height: 0.98 !important; }
+    h1 { font-size: 2.75rem !important; line-height: 0.98 !important; }
     h2 { font-size: 2rem !important; }
     h3 { font-size: 1.45rem !important; }
 
     .intro { max-width: 640px; margin-bottom: 2rem; }
     .intro p { color: var(--muted); font-size: 1.05rem; line-height: 1.7; }
 
-    .step-row {
-        display: flex;
-        align-items: center;
-        gap: 0.65rem;
-        margin: 0 0 1.15rem;
-        color: var(--muted);
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
-
-    .step {
+    /* numbered hexagon next to each question */
+    .st-key-form_card { counter-reset: q; border-color: var(--blue-border) !important; border-radius: 16px !important; }
+    .st-key-form_card [data-testid="stWidgetLabel"]::before {
+        counter-increment: q;
+        content: counter(q);
         display: grid;
-        width: 1.8rem;
-        height: 1.8rem;
+        flex: none;
+        width: 1.7rem;
+        height: 1.7rem;
+        margin-right: 0.55rem;
         place-items: center;
         clip-path: polygon(25% 6%, 75% 6%, 100% 50%, 75% 94%, 25% 94%, 0 50%);
-        background: var(--blue);
-        color: var(--charcoal);
-    }
-
-    .step.active { background: var(--butter); }
-    .step-line { width: 2.2rem; height: 1px; background: var(--blue-border); }
-
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        border-color: var(--blue-border) !important;
-        border-radius: 16px !important;
+        background: var(--charcoal);
+        color: var(--white);
+        font-size: 0.8rem;
+        font-weight: 700;
     }
 
     label, [data-testid="stWidgetLabel"] p {
@@ -173,24 +153,19 @@ st.markdown(
         font-weight: 600 !important;
     }
 
-    [data-baseweb="select"] > div, textarea {
-        border-color: var(--blue-border) !important;
-        border-radius: 10px !important;
+    [data-testid="stSelectbox"] [role="group"],
+    [data-testid="stTextAreaRootElement"] {
+        border: 1px solid var(--blue-border) !important;
+        border-radius: 12px !important;
         background: var(--white) !important;
-        color: var(--charcoal) !important;
     }
-
     textarea { min-height: 150px !important; font-size: 1rem !important; line-height: 1.6 !important; }
-    [data-baseweb="select"] > div:focus-within, textarea:focus {
-        border-color: var(--charcoal) !important;
-        box-shadow: 0 0 0 2px var(--butter) !important;
-    }
 
     .stButton > button {
         width: 100%;
         min-height: 3rem;
         border: 1px solid var(--charcoal);
-        border-radius: 10px;
+        border-radius: 12px;
         background: var(--charcoal);
         color: var(--white);
         font-size: 1rem;
@@ -199,8 +174,9 @@ st.markdown(
 
     .stButton > button:hover, .stButton > button:focus { background: var(--charcoal); color: var(--butter); border-color: var(--charcoal); }
 
+    [role="radiogroup"] button { border: 1px solid var(--blue-border) !important; background: var(--white) !important; }
     [role="radiogroup"] button[aria-checked="true"] {
-        border-color: var(--charcoal) !important;
+        border: 2px solid var(--charcoal) !important;
         background: var(--butter) !important;
         color: var(--charcoal) !important;
         font-weight: 600;
@@ -220,48 +196,36 @@ st.markdown(
         padding: 1rem 1.1rem;
         border: 1px solid var(--blue-border);
         border-radius: 12px;
-        background: var(--blue);
+        background: var(--white);
     }
 
     .source-name, .referral-name { font-weight: 700; }
     .source-meta, .referral-when { margin-top: 0.3rem; color: var(--muted); font-size: 0.82rem; }
     .referral-card a { color: var(--charcoal); font-weight: 700; text-decoration-thickness: 1px; }
 
-    .source-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.7rem; }
+    .source-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
     .source-card a.official-pill {
-        display: inline-block;
-        padding: 0.25rem 0.75rem;
-        border: 1px solid var(--charcoal);
+        flex: none;
+        padding: 0.35rem 0.85rem;
         border-radius: 999px;
-        background: var(--white);
+        background: var(--blue);
         color: var(--charcoal);
         font-size: 0.8rem;
         font-weight: 600;
         text-decoration: none;
     }
-    .source-card a.official-pill:hover { background: var(--butter); }
-    .source-date { color: var(--muted); font-size: 0.82rem; }
 
     .st-key-answer_card {
-        padding: 1.25rem 1.35rem;
-        border: 1px solid var(--butter);
+        padding: 1.5rem 1.6rem;
         border-radius: 16px;
         background: var(--butter-tint);
+        box-shadow: 0 6px 24px rgba(46, 42, 36, 0.08);
     }
-    .answer-label {
-        display: inline-block;
-        margin: 0 0 0.25rem;
-        padding: 0.2rem 0.7rem;
-        border-radius: 999px;
-        background: var(--butter);
-        color: var(--charcoal);
-        font-size: 0.76rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-    }
+    .st-key-answer_card [data-testid="stMarkdownContainer"] p,
+    .st-key-answer_card [data-testid="stMarkdownContainer"] li { font-size: 22px; line-height: 1.5; }
+    .answer-label { color: var(--muted); font-size: 0.76rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 
-    .referral-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0.75rem 0; }
+    .referral-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem; margin: 0.75rem 0; }
     .referral-grid .referral-card { margin: 0; }
 
     .site-footer {
@@ -275,10 +239,9 @@ st.markdown(
     }
 
     @media (max-width: 600px) {
-        .block-container { padding: 1rem 0.85rem 3rem; }
+        .block-container { padding: 4.5rem 0.85rem 3rem; }
         .bee-header { align-items: flex-start; flex-direction: column; gap: 0.7rem; }
         .tagline { text-align: left; }
-        .step-line { width: 1.1rem; }
         .referral-grid { grid-template-columns: 1fr; }
     }
     </style>
@@ -302,7 +265,7 @@ def header():
             <div class="brand">{brand}</div>
             <p class="tagline">Legal information you can check</p>
         </header>
-        <p class="notice">Legal information, not legal advice.</p>
+        <p class="notice">ⓘ&nbsp; Legal information, not legal advice. Every answer links to the official law.</p>
         """,
         unsafe_allow_html=True,
     )
@@ -323,16 +286,6 @@ def nice_date(value):
     return f"{d:%b} {d.day}, {d.year}"
 
 
-def steps(active):
-    def s(n, label):
-        cls = "step active" if n == active else "step"
-        return f'<span class="{cls}">{n}</span><span>{label}</span>'
-    st.markdown(
-        f'<div class="step-row">{s(1, "Your situation")}<span class="step-line"></span>{s(2, "Your answer")}</div>',
-        unsafe_allow_html=True,
-    )
-
-
 def referral_cards(referrals):
     cards = []
     for ref in referrals:
@@ -347,27 +300,21 @@ def referral_cards(referrals):
     st.markdown(f'<div class="referral-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
 
 
-def start_over():
-    for key in list(st.session_state.keys()):
-        del st.session_state[key]
-
-
-# ---------- screen 1: questionnaire ----------
+# ---------- left: questionnaire ----------
 
 def questionnaire_screen():
     st.markdown(
-        '<div class="intro"><p class="eyebrow">A clearer starting point</p>'
+        '<div class="intro">'
         "<h1>What's going on?</h1>"
         "<p>Answer a few quick questions and tell us what is happening. LegalBee finds "
         "plain-English information and the official California sources to check next.</p></div>",
         unsafe_allow_html=True,
     )
-    steps(1)
 
     area_q = load_area_question()
     area_choices = area_q["choices"]
 
-    with st.container(border=True):
+    with st.container(border=True, key="form_card"):
         area_index = st.pills(
             area_q["question"], range(len(area_choices)),
             format_func=lambda i: area_choices[i]["label"], key="q_area",
@@ -405,7 +352,7 @@ def questionnaire_screen():
             placeholder="Share the key facts and dates, and what you are trying to understand.",
             key="q_text",
         )
-        submitted = st.button("Get answer", type="primary")
+        submitted = st.button("Get answer", type="primary", width="stretch")
 
     if not submitted:
         return
@@ -425,11 +372,10 @@ def questionnaire_screen():
     st.rerun()
 
 
-# ---------- screen 2: answer ----------
+# ---------- right: answer ----------
 
 def answer_screen():
     result = st.session_state["result"]
-    steps(2)
 
     st.markdown(
         f'<p class="your-question">“{html.escape(st.session_state["question"])}”</p>',
@@ -446,22 +392,22 @@ def answer_screen():
     for note in st.session_state.get("notes", []):
         st.info(note)
 
-    st.markdown("## Sources to check")
+    st.markdown("## Sources")
     sources = result.get("sources") or []
     if sources:
         for src in sources:
             name = html.escape(src.get("law_name") or src.get("citation", "Official source"))
             citation = html.escape(src.get("citation", ""))
             url = html.escape(src.get("url", "#"), quote=True)
-            subs = src.get("subsections") or []
+            # "full" means the law isn't split into subsections, so there is nothing to list
+            subs = [s for s in src.get("subsections") or [] if s != "full"]
             subs_text = f" · subsections {html.escape(', '.join(f'({s})' for s in subs))}" if subs else ""
             checked = html.escape(nice_date(src.get("last_verified")))
             st.markdown(
-                f'<div class="source-card"><div class="source-name">{name}</div>'
-                f'<div class="source-meta">{citation}{subs_text}</div>'
-                f'<div class="source-links">'
-                f'<a class="official-pill" href="{url}" target="_blank">Official text ↗</a>'
-                f'<span class="source-date">Last checked {checked}</span></div></div>',
+                f'<div class="source-card"><div>'
+                f'<div class="source-name">{citation}{subs_text}</div>'
+                f'<div class="source-meta">{name} · last checked {checked}</div></div>'
+                f'<a class="official-pill" href="{url}" target="_blank">Official text ↗</a></div>',
                 unsafe_allow_html=True,
             )
     else:
@@ -474,17 +420,14 @@ def answer_screen():
     else:
         st.caption("Review the sources above and consider contacting your campus or local support office.")
 
-    st.write("")
-    if st.button("Ask another question"):
-        start_over()
-        st.rerun()
-
 
 # ---------- page ----------
 
 header()
-if "result" in st.session_state:
-    answer_screen()
-else:
+form_col, answer_col = st.columns([400, 700], gap="large")
+with form_col:
     questionnaire_screen()
+with answer_col:
+    if "result" in st.session_state:
+        answer_screen()
 footer()
