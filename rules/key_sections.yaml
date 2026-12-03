@@ -8,3 +8,13 @@ deposit: [CIV-1950.5-h]
 repairs: [CIV-1941.1-a]
 eviction: [CIV-1946.2-a]
 rent_increase: [CIV-1947.12-a]
+
+# Work (employment)
+minimum_wage: [LAB-1182.12-b, LAB-1182.12-c]
+overtime: [LAB-510-a]
+meal_breaks: [LAB-512-a]
+pay_stub: [LAB-226-a]
+sick_leave: [LAB-246-b, LAB-246-c, LAB-246-d]
+final_paycheck: [LAB-201-a, LAB-202-a, LAB-203-a]
+unpaid_wages: [LAB-1194-a]
+retaliation: [LAB-98.6-a, LAB-98.6-b]
